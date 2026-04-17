@@ -1,63 +1,56 @@
 import json
 import os
 
-# Configuración de rutas
-CARPETA = 'train'
-RUTA_JSON = os.path.join(CARPETA, '_annotations.coco.json')
+FOLDER = 'train'
+JSON_PATH = os.path.join(FOLDER, '_annotations.coco.json')
 
-def renombrar_dataset():
-    # 1. Cargar el archivo JSON
-    if not os.path.exists(RUTA_JSON):
-        print(f"Error: No se encontró el archivo JSON en {RUTA_JSON}")
+def rename_dataset():
+    if not os.path.exists(JSON_PATH):
+        print(f"Error: JSON file not found at {JSON_PATH}")
         return
 
-    with open(RUTA_JSON, 'r') as f:
+    with open(JSON_PATH, 'r') as f:
         data = json.load(f)
 
-    # 2. Identificar qué imágenes tienen anotaciones (son 'basura')
-    # Creamos un set con los IDs de las imágenes que aparecen en la lista de annotations
-    ids_con_anotaciones = {ann['image_id'] for ann in data.get('annotations', [])}
+    annotated_image_ids = {ann['image_id'] for ann in data.get('annotations', [])}
 
-    count_basura = 0
-    count_limpia = 0
-    errores = 0
+    waste_count = 0
+    clean_count = 0
+    error_count = 0
 
-    print("Iniciando proceso de renombrado...")
+    print("Starting renaming process...")
 
-    # 3. Iterar sobre las imágenes y renombrar
     for img in data['images']:
         img_id = img['id']
-        nombre_original = img['file_name']
-        ruta_antigua = os.path.join(CARPETA, nombre_original)
+        original_name = img['file_name']
+        old_path = os.path.join(FOLDER, original_name)
 
-        # Determinar el prefijo
-        if img_id in ids_con_anotaciones:
-            prefijo = "basura"
-            count_basura += 1
+        if img_id in annotated_image_ids:
+            prefix = "basura"
+            waste_count += 1
         else:
-            prefijo = "limpia"
-            count_limpia += 1
+            prefix = "limpia"
+            clean_count += 1
 
-        nuevo_nombre = f"{prefijo}_{nombre_original}"
-        ruta_nueva = os.path.join(CARPETA, nuevo_nombre)
+        new_name = f"{prefix}_{original_name}"
+        new_path = os.path.join(FOLDER, new_name)
 
-        # Renombrar físicamente el archivo
         try:
-            if os.path.exists(ruta_antigua):
-                os.rename(ruta_antigua, ruta_nueva)
+            if os.path.exists(old_path):
+                os.rename(old_path, new_path)
             else:
-                print(f"⚠️ No se encontró la imagen: {nombre_original}")
-                errores += 1
+                print(f"⚠️ Image not found: {original_name}")
+                error_count += 1
         except Exception as e:
-            print(f"❌ Error al renombrar {nombre_original}: {e}")
-            errores += 1
+            print(f"❌ Error renaming {original_name}: {e}")
+            error_count += 1
 
-    print("\n--- RESUMEN FINAL ---")
-    print(f"✅ Imágenes marcadas como BASURA: {count_basura}")
-    print(f"✅ Imágenes marcadas como LIMPIA: {count_limpia}")
-    if errores > 0:
-        print(f"⚠️ Archivos no encontrados o errores: {errores}")
+    print("\n--- FINAL SUMMARY ---")
+    print(f"✅ Images labeled as WASTE (basura): {waste_count}")
+    print(f"✅ Images labeled as CLEAN (limpia): {clean_count}")
+    if error_count > 0:
+        print(f"⚠️ Errors or files not found: {error_count}")
     print("----------------------")
 
 if __name__ == "__main__":
-    renombrar_dataset()
+    rename_dataset()

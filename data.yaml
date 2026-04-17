@@ -2,7 +2,6 @@ path: C:/Users/super/Downloads/dataser/dataset
 train: images/train
 val: images/val
 
-# Definición de clases
 names:
   0: limpia
   1: basura
